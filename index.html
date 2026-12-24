@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ارمین طالبی شومبولتو خوردم</title>
+<link href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{height:100vh;height:100dvh;overflow:hidden;background:#050505;font-family:Vazirmatn,Tahoma,sans-serif;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.glow{position:fixed;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#ffffff24,transparent 45%),radial-gradient(circle,transparent 40%,#000 100%);pointer-events:none}
+main{position:relative;height:100%;display:grid;place-items:center;perspective:900px;padding:20px;pointer-events:none}
+h1{font-size:clamp(3.2rem,15vw,9rem);font-weight:900;line-height:1.35;text-align:center;transform-style:preserve-3d}
+h1 span{display:block;background:linear-gradient(105deg,#555 20%,#fff 40%,#8a8a8a 55%,#eee 70%,#555 90%);background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #222) drop-shadow(0 18px 25px #000);padding:0 10px;animation:shine 6s linear infinite}
+h1 span:nth-child(2){animation-delay:-2s}
+@keyframes shine{to{background-position:-250%}}
+@media(prefers-reduced-motion:reduce){h1 span{animation:none}}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<div class="glow"></div>
+<main><h1><span>ارمین طالبی</span><span>کیکتو خوردم</span></h1></main>
+<script>
+const c=document.querySelector('canvas'),x=c.getContext('2d'),h=document.querySelector('h1');
+let W,H,mx=0,my=0,t=0,boost=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();onresize=size;
+const S=Array.from({length:450},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()}));
+function move(e){mx=e.clientX/W-.5;my=e.clientY/H-.5;document.body.style.setProperty('--x',e.clientX+'px');document.body.style.setProperty('--y',e.clientY+'px')}
+onpointermove=move;onpointerdown=e=>{move(e);boost=.04};
+(function loop(){t+=.01;boost*=.95;
+x.fillStyle='rgba(5,5,5,.35)';x.fillRect(0,0,W,H);
+const cx=W/2-mx*80,cy=H/2-my*80;
+for(const s of S){const oz=s.z;s.z-=.002+boost;if(s.z<=.05){s.z=1;continue}
+const k=Math.max(W,H)*.35;
+x.strokeStyle=`rgba(255,255,255,${1-s.z})`;x.lineWidth=(1-s.z)*2.2;x.beginPath();
+x.moveTo(cx+s.x/oz*k,cy+s.y/oz*k);x.lineTo(cx+s.x/s.z*k+.5,cy+s.y/s.z*k);x.stroke()}
+/* wireframe waves */
+x.lineWidth=1;for(let j=0;j<14;j++){x.strokeStyle=`rgba(170,170,170,${j/30})`;x.beginPath();
+for(let i=0;i<=W+12;i+=12){const y=H*.74+j*j*1.6+Math.sin(i*.012+t*2+j*.4)*(8+j*2);i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()}
+h.style.transform=`rotateY(${mx*30+Math.sin(t)*6}deg) rotateX(${-my*30+Math.cos(t*.8)*4}deg)`;
+requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
